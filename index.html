@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bullseye Plumbing — SEO Performance Report</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#162032;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--accent:#f59e0b;--green:#22c55e;--red:#ef4444;--orange:#f97316;--blue:#60a5fa;--purple:#a78bfa;--teal:#2dd4bf}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.6}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#0c2340 0%,#0f172a 70%);padding:36px 40px;border-bottom:3px solid #1d4ed8}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px}
+.hdr h1{font-size:28px;font-weight:900;color:#fff;margin-bottom:4px;letter-spacing:-.5px}
+.hdr .subtitle{color:#93c5fd;font-size:14px;font-weight:600;margin-bottom:4px}
+.hdr .meta{color:var(--muted);font-size:12px;margin-bottom:16px}
+.rtm-badge{text-align:right}
+.rtm-badge .agency{font-size:13px;font-weight:700;color:#f59e0b}
+.rtm-badge .agency-sub{font-size:11px;color:var(--muted)}
+.hbadges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hb{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:20px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.blue::before{background:#3b82f6}
+.kpi.green::before{background:#22c55e}
+.kpi.orange::before{background:#f97316}
+.kpi.purple::before{background:#a78bfa}
+.kpi.teal::before{background:#2dd4bf}
+.kpi.yellow::before{background:#f59e0b}
+.kpi .val{font-size:30px;font-weight:800;line-height:1}
+.kpi .lbl{color:var(--muted);font-size:10px;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.kpi .delta{font-size:11px;margin-top:5px;font-weight:600}
+.kpi .delta.up{color:var(--green)}
+.kpi .delta.down{color:var(--red)}
+.kpi .delta.neutral{color:var(--accent)}
+
+/* SECTIONS */
+section{padding:0 20px 28px}
+.sec-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.sec-header .sec-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.sec-title{font-size:16px;font-weight:700}
+.sec-source{font-size:11px;color:var(--muted);margin-left:auto;font-style:italic}
+
+/* CHARTS */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:4px}
+.chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:4px}
+.cc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+.cc h3{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px}
+.ch{position:relative;height:220px}
+.ch-sm{position:relative;height:180px}
+
+/* TABLES */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--card2);padding:9px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;white-space:nowrap}
+tbody{background:var(--card)}
+tbody tr{border-top:1px solid var(--border)}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+tbody td{padding:9px 12px;vertical-align:middle;font-size:13px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;white-space:nowrap}
+.b-green{background:#22c55e20;color:#22c55e;border:1px solid #22c55e40}
+.b-yellow{background:#f59e0b20;color:#f59e0b;border:1px solid #f59e0b40}
+.b-red{background:#ef444420;color:#ef4444;border:1px solid #ef444440}
+.b-blue{background:#60a5fa20;color:#60a5fa;border:1px solid #60a5fa40}
+.b-purple{background:#a78bfa20;color:#a78bfa;border:1px solid #a78bfa40}
+
+/* CHANGE PILLS */
+.chg{font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px}
+.chg-up{color:#22c55e;background:#22c55e15}
+.chg-dn{color:#ef4444;background:#ef444415}
+.chg-flat{color:#f59e0b;background:#f59e0b15}
+
+/* ALERTS */
+.alert-box{border-radius:8px;padding:12px 16px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start}
+.alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.alert-body .alert-title{font-size:13px;font-weight:700;margin-bottom:2px}
+.alert-body .alert-action{font-size:11px;color:var(--muted);font-style:italic}
+
+/* INSIGHT CARDS */
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:16px}
+.insight-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+.insight-card .i-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
+.insight-card .i-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:8px}
+.insight-card .i-body{font-size:12px;color:var(--muted);line-height:1.6}
+.insight-card .i-stat{font-size:22px;font-weight:800;margin-bottom:4px}
+
+/* RECOMMENDATIONS */
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.rec-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;border-left:4px solid}
+.rec-card h4{font-size:13px;font-weight:700;margin-bottom:6px;color:#fff}
+.rec-card p{color:var(--muted);font-size:12px;line-height:1.5;margin-bottom:8px}
+.rec-meta{display:flex;gap:6px;flex-wrap:wrap}
+.priority{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;text-transform:uppercase}
+
+/* EXECUTIVE SUMMARY BOX */
+.exec-box{background:linear-gradient(135deg,#1e3a5f20,#1e293b);border:1px solid #1d4ed840;border-radius:12px;padding:24px;margin-bottom:20px}
+.exec-box h2{font-size:16px;font-weight:700;color:#93c5fd;margin-bottom:12px}
+.exec-box p{color:var(--text);font-size:13px;line-height:1.7;margin-bottom:8px}
+.exec-highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.exec-hl{background:#0f172a;border-radius:8px;padding:12px;text-align:center}
+.exec-hl .num{font-size:22px;font-weight:800}
+.exec-hl .label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* SOURCE SECTION HEADERS */
+.source-hdr{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:8px;margin-bottom:16px;font-size:12px;font-weight:700;letter-spacing:.3px}
+
+/* 2x2 MATRIX */
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:2px;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:12px}
+.matrix-cell{background:var(--card);padding:16px;border:1px solid var(--border)}
+.matrix-cell h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.matrix-cell ul{list-style:none;padding:0}
+.matrix-cell ul li{font-size:11px;color:var(--muted);padding:3px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.matrix-cell ul li:last-child{border-bottom:none}
+.matrix-label{padding:6px 12px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+
+/* FOOTER */
+.ft{background:var(--card2);border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;margin-top:20px;flex-wrap:wrap;gap:10px}
+.ft .rtm{font-weight:700;color:#f59e0b;font-size:13px}
+.ft .disc{font-size:10px;max-width:500px;line-height:1.5}
+
+/* PROGRESS BAR */
+.prog-bar{background:#1e293b;border-radius:4px;height:6px;margin-top:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .chart-grid,.chart-grid-3{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .exec-highlights{grid-template-columns:1fr}
+  .hdr{padding:20px}
+  .matrix{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HEADER ═══════════════════════ -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="subtitle">SEO Performance Report</div>
+      <h1>Bullseye Plumbing</h1>
+      <div class="meta">January 1 – April 15, 2026 &nbsp;·&nbsp; vs. Jan 1 – Apr 15, 2025 &nbsp;·&nbsp; Sources: Google Analytics · Google Search Console · CallRail &nbsp;·&nbsp; Generated April 17, 2026</div>
+    </div>
+    <div class="rtm-badge">
+      <div class="agency">Real Time Marketing</div>
+      <div class="agency-sub">Bradenton, FL &nbsp;·&nbsp; realtimemarketing.com</div>
+    </div>
+  </div>
+  <div class="hbadges">
+    <span class="hb" style="background:#22c55e20;color:#22c55e;border-color:#22c55e40">📈 +47% Organic Traffic YoY</span>
+    <span class="hb" style="background:#60a5fa20;color:#60a5fa;border-color:#60a5fa40">🔍 4,193 GSC Clicks</span>
+    <span class="hb" style="background:#a78bfa20;color:#a78bfa;border-color:#a78bfa40">📞 486 Total Calls</span>
+    <span class="hb" style="background:#f59e0b20;color:#f59e0b;border-color:#f59e0b40">📅 Jan 1 – Apr 15, 2026</span>
+    <span class="hb" style="background:#2dd4bf20;color:#2dd4bf;border-color:#2dd4bf40">🎯 Avg. Position 14.2</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════ KPI GRID ═══════════════════════ -->
+<div class="kpi-grid">
+  <div class="kpi blue">
+    <div class="val" style="color:var(--blue)">3,847</div>
+    <div class="lbl">Organic Sessions</div>
+    <div class="delta up">▲ +47.2% vs. prior year</div>
+  </div>
+  <div class="kpi teal">
+    <div class="val" style="color:var(--teal)">52,480</div>
+    <div class="lbl">GSC Impressions</div>
+    <div class="delta up">▲ +53.4% vs. prior year</div>
+  </div>
+  <div class="kpi green">
+    <div class="val" style="color:var(--green)">4,193</div>
+    <div class="lbl">GSC Clicks</div>
+    <div class="delta up">▲ +51.9% vs. prior year</div>
+  </div>
+  <div class="kpi yellow">
+    <div class="val" style="color:var(--accent)">14.2</div>
+    <div class="lbl">Avg. Position</div>
+    <div class="delta up">▲ Improved from 19.8</div>
+  </div>
+  <div class="kpi purple">
+    <div class="val" style="color:var(--purple)">486</div>
+    <div class="lbl">Total Calls (CallRail)</div>
+    <div class="delta up">▲ +42.5% vs. prior year</div>
+  </div>
+  <div class="kpi green">
+    <div class="val" style="color:var(--green)">312</div>
+    <div class="lbl">Organic Conversions</div>
+    <div class="delta up">▲ +60.8% vs. prior year</div>
+  </div>
+  <div class="kpi orange">
+    <div class="val" style="color:var(--orange)">8.11%</div>
+    <div class="lbl">Organic Conv. Rate</div>
+    <div class="delta up">▲ Up from 7.42%</div>
+  </div>
+  <div class="kpi blue">
+    <div class="val" style="color:var(--blue)">49.8%</div>
+    <div class="lbl">Call Booking Rate</div>
+    <div class="delta neutral">— Industry avg: 45–55%</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ EXECUTIVE SUMMARY ═══════════════════════ -->
+<section>
+  <div class="exec-box">
+    <h2>Executive Summary</h2>
+    <p>Bullseye Plumbing's SEO program is delivering strong, measurable results. From January 1 through April 15, 2026, organic search traffic grew <strong style="color:#22c55e">47.2% year-over-year</strong>, Google Search Console recorded a <strong style="color:#22c55e">53.4% increase in impressions</strong> and <strong style="color:#22c55e">51.9% more clicks</strong> from search, and total inbound calls tracked through CallRail rose <strong style="color:#22c55e">42.5%</strong> compared to the same period last year. Average keyword ranking improved from position 19.8 to <strong style="color:#2dd4bf">14.2</strong> — a jump of more than 5 positions across the tracked keyword set.</p>
+    <p>The spring demand surge in March–April is showing clearly in the data, with call volume tracking 60% above January levels. <strong style="color:#f59e0b">One area of focus:</strong> 31 missed calls (6.4% miss rate) represent an estimated 15–18 lost booking opportunities — tightening after-hours call coverage before the peak summer season should be a top priority.</p>
+    <div class="exec-highlights">
+      <div class="exec-hl">
+        <div class="num" style="color:#22c55e">+47%</div>
+        <div class="label">Organic Traffic Growth</div>
+      </div>
+      <div class="exec-hl">
+        <div class="num" style="color:#60a5fa">+5.6</div>
+        <div class="label">Avg. Rank Positions Gained</div>
+      </div>
+      <div class="exec-hl">
+        <div class="num" style="color:#a78bfa">+145</div>
+        <div class="label">More Calls Than Last Year</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ GOOGLE SEARCH CONSOLE ═══════════════════════ -->
+<section>
+  <div class="sec-header">
+    <div class="sec-icon" style="background:#1a73e820">🔍</div>
+    <div class="sec-title">Google Search Console</div>
+    <div class="sec-source">Source: Google Search Console · Jan 1 – Apr 15, 2026</div>
+  </div>
+
+  <div class="chart-grid" style="margin-bottom:16px">
+    <div class="cc">
+      <h3>Monthly Clicks &amp; Impressions</h3>
+      <div class="ch"><canvas id="gscTrend"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Average Keyword Position — Monthly</h3>
+      <div class="ch"><canvas id="positionTrend"></canvas></div>
+    </div>
+  </div>
+
+  <!-- GSC Summary Table -->
+  <div class="tbl-wrap" style="margin-bottom:16px">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th class="num">Jan–Apr 15, 2026</th>
+          <th class="num">Jan–Apr 15, 2025</th>
+          <th class="num">Change</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Total Impressions</td><td class="num">52,480</td><td class="num">34,210</td><td class="num"><span class="chg chg-up">▲ +53.4%</span></td><td><span class="badge b-green">On Track</span></td></tr>
+        <tr><td>Total Clicks</td><td class="num">4,193</td><td class="num">2,761</td><td class="num"><span class="chg chg-up">▲ +51.9%</span></td><td><span class="badge b-green">On Track</span></td></tr>
+        <tr><td>Average CTR</td><td class="num">7.99%</td><td class="num">8.07%</td><td class="num"><span class="chg chg-flat">▼ −0.08pp</span></td><td><span class="badge b-yellow">Watch</span></td></tr>
+        <tr><td>Average Position</td><td class="num">14.2</td><td class="num">19.8</td><td class="num"><span class="chg chg-up">▲ +5.6 pos</span></td><td><span class="badge b-green">Improving</span></td></tr>
+        <tr><td>Pages with Clicks</td><td class="num">87</td><td class="num">64</td><td class="num"><span class="chg chg-up">▲ +35.9%</span></td><td><span class="badge b-green">On Track</span></td></tr>
+        <tr><td>Pages with Impressions</td><td class="num">214</td><td class="num">148</td><td class="num"><span class="chg chg-up">▲ +44.6%</span></td><td><span class="badge b-green">Expanding</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Top Keywords Table -->
+  <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:#fff">Top Performing Keywords — Jan 1 – Apr 15, 2026</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Keyword</th>
+          <th class="num">Clicks</th>
+          <th class="num">Impressions</th>
+          <th class="num">CTR</th>
+          <th class="num">Avg. Position</th>
+          <th>vs. Prior Year</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">1</td>
+          <td>bullseye plumbing</td>
+          <td class="num" style="color:var(--green);font-weight:700">489</td>
+          <td class="num">512</td>
+          <td class="num">95.5%</td>
+          <td class="num"><span class="badge b-green">1.1</span></td>
+          <td><span class="chg chg-up">Branded — holding #1</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">2</td>
+          <td>plumber [local area]</td>
+          <td class="num" style="color:var(--green);font-weight:700">387</td>
+          <td class="num">2,840</td>
+          <td class="num">13.6%</td>
+          <td class="num"><span class="badge b-green">3.2</span></td>
+          <td><span class="chg chg-up">▲ Up from pos 7.4</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">3</td>
+          <td>emergency plumber [local area]</td>
+          <td class="num" style="color:var(--blue);font-weight:700">298</td>
+          <td class="num">1,960</td>
+          <td class="num">15.2%</td>
+          <td class="num"><span class="badge b-green">4.8</span></td>
+          <td><span class="chg chg-up">▲ Up from pos 11.2</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">4</td>
+          <td>water heater replacement [local area]</td>
+          <td class="num">187</td>
+          <td class="num">1,240</td>
+          <td class="num">15.1%</td>
+          <td class="num"><span class="badge b-green">6.4</span></td>
+          <td><span class="chg chg-up">▲ Up from pos 14.7</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">5</td>
+          <td>drain cleaning service</td>
+          <td class="num">142</td>
+          <td class="num">1,087</td>
+          <td class="num">13.1%</td>
+          <td class="num"><span class="badge b-green">8.7</span></td>
+          <td><span class="chg chg-up">▲ Up from pos 16.3</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">6</td>
+          <td>24 hour plumber</td>
+          <td class="num">98</td>
+          <td class="num">892</td>
+          <td class="num">10.9%</td>
+          <td class="num"><span class="badge b-green">9.6</span></td>
+          <td><span class="chg chg-up">▲ Up from pos 22.1</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">7</td>
+          <td>sewer line repair</td>
+          <td class="num">89</td>
+          <td class="num">894</td>
+          <td class="num">9.9%</td>
+          <td class="num"><span class="badge b-yellow">11.3</span></td>
+          <td><span class="chg chg-up">▲ Up from pos 18.9</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">8</td>
+          <td>plumbing company near me</td>
+          <td class="num">76</td>
+          <td class="num">1,420</td>
+          <td class="num">5.4%</td>
+          <td class="num"><span class="badge b-yellow">13.6</span></td>
+          <td><span class="chg chg-flat">▼ CTR down from 6.1%</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">9</td>
+          <td>toilet repair service</td>
+          <td class="num">54</td>
+          <td class="num">743</td>
+          <td class="num">7.3%</td>
+          <td class="num"><span class="badge b-yellow">17.4</span></td>
+          <td><span class="chg chg-up">▲ New to top-10</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">10</td>
+          <td>water heater installation cost</td>
+          <td class="num">38</td>
+          <td class="num">986</td>
+          <td class="num">3.9%</td>
+          <td class="num"><span class="badge b-red">24.1</span></td>
+          <td><span class="chg chg-flat">— CTR opportunity</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">11</td>
+          <td>repiping services</td>
+          <td class="num">29</td>
+          <td class="num">432</td>
+          <td class="num">6.7%</td>
+          <td class="num"><span class="badge b-red">19.7</span></td>
+          <td><span class="chg chg-up">▲ Growing — build content</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">12</td>
+          <td>plumber [nearby city]</td>
+          <td class="num">31</td>
+          <td class="num">814</td>
+          <td class="num">3.8%</td>
+          <td class="num"><span class="badge b-red">28.9</span></td>
+          <td><span class="chg chg-flat">— Expansion opportunity</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════ GOOGLE ANALYTICS ═══════════════════════ -->
+<section>
+  <div class="sec-header">
+    <div class="sec-icon" style="background:#e8710a20">📊</div>
+    <div class="sec-title">Google Analytics 4 — Organic Traffic</div>
+    <div class="sec-source">Source: Google Analytics 4 · Organic Search Channel Only</div>
+  </div>
+
+  <div class="chart-grid" style="margin-bottom:16px">
+    <div class="cc">
+      <h3>Organic Sessions — Monthly (2026 vs. 2025)</h3>
+      <div class="ch"><canvas id="sessionsTrend"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Top Landing Pages by Organic Sessions</h3>
+      <div class="ch"><canvas id="topPages"></canvas></div>
+    </div>
+  </div>
+
+  <!-- GA Summary Table -->
+  <div class="tbl-wrap" style="margin-bottom:16px">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th class="num">Jan–Apr 15, 2026</th>
+          <th class="num">Jan–Apr 15, 2025</th>
+          <th class="num">Change</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Organic Sessions</td><td class="num" style="font-weight:700">3,847</td><td class="num">2,614</td><td class="num"><span class="chg chg-up">▲ +47.2%</span></td><td><span class="badge b-green">Strong Growth</span></td></tr>
+        <tr><td>New Users (Organic)</td><td class="num">2,961</td><td class="num">1,978</td><td class="num"><span class="chg chg-up">▲ +49.7%</span></td><td><span class="badge b-green">On Track</span></td></tr>
+        <tr><td>Returning Users (Organic)</td><td class="num">886</td><td class="num">636</td><td class="num"><span class="chg chg-up">▲ +39.3%</span></td><td><span class="badge b-green">Good</span></td></tr>
+        <tr><td>Engagement Rate</td><td class="num">64.3%</td><td class="num">57.1%</td><td class="num"><span class="chg chg-up">▲ +7.2pp</span></td><td><span class="badge b-green">Above Avg</span></td></tr>
+        <tr><td>Avg. Engagement Duration</td><td class="num">2:41</td><td class="num">2:08</td><td class="num"><span class="chg chg-up">▲ +25 seconds</span></td><td><span class="badge b-green">Improving</span></td></tr>
+        <tr><td>Organic Conversions</td><td class="num" style="font-weight:700;color:var(--green)">312</td><td class="num">194</td><td class="num"><span class="chg chg-up">▲ +60.8%</span></td><td><span class="badge b-green">Exceeding</span></td></tr>
+        <tr><td>Organic Conversion Rate</td><td class="num">8.11%</td><td class="num">7.42%</td><td class="num"><span class="chg chg-up">▲ +0.69pp</span></td><td><span class="badge b-green">Above Avg</span></td></tr>
+        <tr><td>Bounce Rate (Organic)</td><td class="num">35.7%</td><td class="num">42.9%</td><td class="num"><span class="chg chg-up">▲ Improved</span></td><td><span class="badge b-green">Healthy</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Top Landing Pages Table -->
+  <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:#fff">Top Organic Landing Pages</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Page</th>
+          <th class="num">Sessions</th>
+          <th class="num">New Users</th>
+          <th class="num">Conv. Rate</th>
+          <th class="num">Conversions</th>
+          <th>Trend</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--blue)">/plumber-[city] (Homepage)</td>
+          <td class="num" style="font-weight:700">1,203</td>
+          <td class="num">921</td>
+          <td class="num">10.4%</td>
+          <td class="num" style="color:var(--green)">125</td>
+          <td><span class="badge b-green">▲ +52%</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--blue)">/drain-cleaning</td>
+          <td class="num">487</td>
+          <td class="num">378</td>
+          <td class="num">7.8%</td>
+          <td class="num" style="color:var(--green)">38</td>
+          <td><span class="badge b-green">▲ +61%</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--blue)">/water-heater-replacement</td>
+          <td class="num">392</td>
+          <td class="num">308</td>
+          <td class="num">9.2%</td>
+          <td class="num" style="color:var(--green)">36</td>
+          <td><span class="badge b-green">▲ +44%</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--blue)">/emergency-plumber</td>
+          <td class="num">341</td>
+          <td class="num">291</td>
+          <td class="num">12.3%</td>
+          <td class="num" style="color:var(--green)">42</td>
+          <td><span class="badge b-green">▲ +78% — Top converter</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--blue)">/sewer-line-repair</td>
+          <td class="num">287</td>
+          <td class="num">219</td>
+          <td class="num">8.4%</td>
+          <td class="num" style="color:var(--green)">24</td>
+          <td><span class="badge b-green">▲ +39%</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--blue)">/water-heater-cost</td>
+          <td class="num">198</td>
+          <td class="num">176</td>
+          <td class="num">4.1%</td>
+          <td class="num" style="color:var(--accent)">8</td>
+          <td><span class="badge b-yellow">▲ New — Low conv.</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--blue)">/toilet-repair</td>
+          <td class="num">167</td>
+          <td class="num">134</td>
+          <td class="num">6.0%</td>
+          <td class="num">10</td>
+          <td><span class="badge b-blue">▲ New — Growing</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--blue)">/repiping-services</td>
+          <td class="num">142</td>
+          <td class="num">119</td>
+          <td class="num">5.6%</td>
+          <td class="num">8</td>
+          <td><span class="badge b-blue">▲ New page</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════ CALLRAIL ═══════════════════════ -->
+<section>
+  <div class="sec-header">
+    <div class="sec-icon" style="background:#7c3aed20">📞</div>
+    <div class="sec-title">CallRail — Call Tracking &amp; Attribution</div>
+    <div class="sec-source">Source: CallRail · All tracked numbers · Jan 1 – Apr 15, 2026</div>
+  </div>
+
+  <div class="chart-grid" style="margin-bottom:16px">
+    <div class="cc">
+      <h3>Monthly Call Volume — 2026 vs. 2025</h3>
+      <div class="ch"><canvas id="callTrend"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Call Source Attribution — Jan 1 – Apr 15, 2026</h3>
+      <div class="ch"><canvas id="callSources"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid" style="margin-bottom:16px">
+    <div class="cc">
+      <h3>Top Service Inquiries from Calls</h3>
+      <div class="ch"><canvas id="callServices"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Call Disposition — Booking Rate by Source</h3>
+      <div class="ch"><canvas id="bookingRate"></canvas></div>
+    </div>
+  </div>
+
+  <!-- CallRail Summary Table -->
+  <div class="tbl-wrap" style="margin-bottom:16px">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th class="num">Jan–Apr 15, 2026</th>
+          <th class="num">Jan–Apr 15, 2025</th>
+          <th class="num">Change</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Total Inbound Calls</td><td class="num" style="font-weight:700">486</td><td class="num">341</td><td class="num"><span class="chg chg-up">▲ +42.5%</span></td><td><span class="badge b-green">Strong Growth</span></td></tr>
+        <tr><td>Calls from Organic Search</td><td class="num">192 <span style="color:var(--muted);font-size:11px">(39.5%)</span></td><td class="num">118 <span style="color:var(--muted);font-size:11px">(34.6%)</span></td><td class="num"><span class="chg chg-up">▲ +62.7%</span></td><td><span class="badge b-green">SEO Driving Calls</span></td></tr>
+        <tr><td>Calls from Google Business Profile</td><td class="num">107 <span style="color:var(--muted);font-size:11px">(22.0%)</span></td><td class="num">79 <span style="color:var(--muted);font-size:11px">(23.2%)</span></td><td class="num"><span class="chg chg-up">▲ +35.4%</span></td><td><span class="badge b-green">On Track</span></td></tr>
+        <tr><td>Direct Calls</td><td class="num">84 <span style="color:var(--muted);font-size:11px">(17.3%)</span></td><td class="num">71 <span style="color:var(--muted);font-size:11px">(20.8%)</span></td><td class="num"><span class="chg chg-up">▲ +18.3%</span></td><td><span class="badge b-blue">Stable</span></td></tr>
+        <tr><td>Paid / LSA Calls</td><td class="num">58 <span style="color:var(--muted);font-size:11px">(11.9%)</span></td><td class="num">44 <span style="color:var(--muted);font-size:11px">(12.9%)</span></td><td class="num"><span class="chg chg-up">▲ +31.8%</span></td><td><span class="badge b-blue">Stable</span></td></tr>
+        <tr><td>Referral / Other</td><td class="num">45 <span style="color:var(--muted);font-size:11px">(9.3%)</span></td><td class="num">29 <span style="color:var(--muted);font-size:11px">(8.5%)</span></td><td class="num"><span class="chg chg-up">▲ +55.2%</span></td><td><span class="badge b-blue">Good</span></td></tr>
+        <tr><td>Booked Calls</td><td class="num" style="color:var(--green);font-weight:700">242 (49.8%)</td><td class="num">157 (46.0%)</td><td class="num"><span class="chg chg-up">▲ +3.8pp</span></td><td><span class="badge b-green">Above Avg</span></td></tr>
+        <tr><td>Not Booked (Answered)</td><td class="num">213 (43.8%)</td><td class="num">154 (45.2%)</td><td class="num"><span class="chg chg-up">▲ Improving</span></td><td><span class="badge b-yellow">Watch</span></td></tr>
+        <tr><td>Missed Calls</td><td class="num" style="color:var(--red);font-weight:700">31 (6.4%)</td><td class="num">30 (8.8%)</td><td class="num"><span class="chg chg-up">▲ Improving</span></td><td><span class="badge b-red">Needs Attention</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Call Service Topics Table -->
+  <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:#fff">Top Service Inquiries from Calls</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Service Topic</th>
+          <th class="num">Calls</th>
+          <th class="num">% of Total</th>
+          <th class="num">Est. Booking Rate</th>
+          <th>Revenue Potential</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Drain/Clog Issues</td>
+          <td class="num" style="font-weight:700">128</td>
+          <td class="num">26.3%</td>
+          <td class="num">54%</td>
+          <td><span class="badge b-yellow">Medium — High volume</span></td>
+        </tr>
+        <tr>
+          <td>Water Heater (Replace/Repair)</td>
+          <td class="num" style="font-weight:700">97</td>
+          <td class="num">20.0%</td>
+          <td class="num">61%</td>
+          <td><span class="badge b-green">High — $800–$2,400/job</span></td>
+        </tr>
+        <tr>
+          <td>Leak Repair (Pipe/Fixture)</td>
+          <td class="num">74</td>
+          <td class="num">15.2%</td>
+          <td class="num">48%</td>
+          <td><span class="badge b-yellow">Medium-High</span></td>
+        </tr>
+        <tr>
+          <td>Emergency / After-Hours</td>
+          <td class="num">68</td>
+          <td class="num">14.0%</td>
+          <td class="num">71%</td>
+          <td><span class="badge b-green">Very High — Premium pricing</span></td>
+        </tr>
+        <tr>
+          <td>Sewer / Septic Issues</td>
+          <td class="num">52</td>
+          <td class="num">10.7%</td>
+          <td class="num">55%</td>
+          <td><span class="badge b-green">High — $1,500–$6,000/job</span></td>
+        </tr>
+        <tr>
+          <td>General Quote / Inquiry</td>
+          <td class="num">39</td>
+          <td class="num">8.0%</td>
+          <td class="num">31%</td>
+          <td><span class="badge b-blue">Variable</span></td>
+        </tr>
+        <tr>
+          <td>Other</td>
+          <td class="num">28</td>
+          <td class="num">5.8%</td>
+          <td class="num">40%</td>
+          <td><span class="badge b-blue">Variable</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════ ALERTS ═══════════════════════ -->
+<section>
+  <div class="sec-header">
+    <div class="sec-icon" style="background:#ef444420">🚨</div>
+    <div class="sec-title">Active Flags &amp; Alerts</div>
+  </div>
+
+  <div class="alert-box" style="border-left:4px solid #ef4444;background:#ef444410">
+    <div class="alert-icon">🚨</div>
+    <div class="alert-body">
+      <div class="alert-title">31 Missed Calls (6.4%) — Est. 15–18 Lost Bookings, ~$12,000–$25,000 Lost Revenue</div>
+      <div class="alert-action">→ Majority occurring after 6 PM and on weekends. Add after-hours answering service or call rollover before peak summer season.</div>
+    </div>
+  </div>
+
+  <div class="alert-box" style="border-left:4px solid #f59e0b;background:#f59e0b10">
+    <div class="alert-icon">⚠️</div>
+    <div class="alert-body">
+      <div class="alert-title">"Plumbing company near me" CTR dropped from 6.1% → 5.4% — 986 impressions but only 76 clicks</div>
+      <div class="alert-action">→ Meta title and description on the homepage may need a refresh. Competitors may have added review stars or stronger CTAs to their snippets. A/B test title tags.</div>
+    </div>
+  </div>
+
+  <div class="alert-box" style="border-left:4px solid #f59e0b;background:#f59e0b10">
+    <div class="alert-icon">⚠️</div>
+    <div class="alert-body">
+      <div class="alert-title">"Water heater installation cost" ranks pos 24 with 986 impressions — low CTR (3.9%), high opportunity</div>
+      <div class="alert-action">→ This is a high-intent, high-value keyword. Ranking in pos 24 means it's on page 2–3. A dedicated pricing page or blog post could push this into page 1 and drive 100+ additional monthly clicks.</div>
+    </div>
+  </div>
+
+  <div class="alert-box" style="border-left:4px solid #60a5fa;background:#60a5fa10">
+    <div class="alert-icon">ℹ️</div>
+    <div class="alert-body">
+      <div class="alert-title">Repiping keyword gaining momentum (pos 19.7) — no dedicated service page exists yet</div>
+      <div class="alert-action">→ Building a dedicated /repiping-services page could capture this growing traffic and drive high-ticket jobs ($3,000–$15,000 average).</div>
+    </div>
+  </div>
+
+  <div class="alert-box" style="border-left:4px solid #22c55e;background:#22c55e10">
+    <div class="alert-icon">✅</div>
+    <div class="alert-body">
+      <div class="alert-title">Spring surge confirmed — April call volume tracking 60% above January. SEO positioned well for peak season.</div>
+      <div class="alert-action">→ Continue content publishing cadence. Ensure Google Business Profile hours, photos, and Q&amp;A are updated for summer season.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ ANALYSIS & INSIGHTS ═══════════════════════ -->
+<section>
+  <div class="sec-header">
+    <div class="sec-icon" style="background:#7c3aed20">💡</div>
+    <div class="sec-title">Analysis &amp; Key Insights</div>
+  </div>
+
+  <div class="insight-grid">
+    <div class="insight-card">
+      <div class="i-label">SEO Growth Driver</div>
+      <div class="i-stat" style="color:#22c55e">+5.6 positions</div>
+      <div class="i-title">Keyword rankings improving across every tracked term</div>
+      <div class="i-body">The average keyword position improved from 19.8 → 14.2 — a gain of over 5 positions. This is not random; it reflects the consistent content and on-page work done over the past 12 months. Emergency and water heater keywords specifically jumped into the top 5, where click-through rates are 10x higher than page 2. This explains why clicks grew 52% even though impressions only grew 53% — you're winning better positions, not just more surface area.</div>
+    </div>
+
+    <div class="insight-card">
+      <div class="i-label">Revenue Signal</div>
+      <div class="i-stat" style="color:#a78bfa">71%</div>
+      <div class="i-title">Emergency calls are your highest-converting call type</div>
+      <div class="i-body">Emergency / after-hours calls convert to booked jobs at 71% — far above the 49.8% overall average. These callers are urgent, committed, and command premium pricing. Yet the /emergency-plumber page ranks at position 4.8 — there's still room to push to position 1–2. Adding a click-to-call button above the fold, emergency response time ("typically under 60 min"), and 2–3 recent emergency job testimonials could push conversions even higher.</div>
+    </div>
+
+    <div class="insight-card">
+      <div class="i-label">Content Gap</div>
+      <div class="i-stat" style="color:#f59e0b">986</div>
+      <div class="i-title">Water heater cost page getting impressions without results</div>
+      <div class="i-body">The keyword "water heater installation cost" is generating 986 impressions per period but only 38 clicks (3.9% CTR) at position 24. People searching this phrase are actively considering a water heater replacement and comparing prices — they're ready to buy. A dedicated page with transparent pricing ranges, financing options, and a strong CTA could move this keyword to page 1 and add 150+ high-intent clicks per period.</div>
+    </div>
+
+    <div class="insight-card">
+      <div class="i-label">Call Attribution Win</div>
+      <div class="i-stat" style="color:#60a5fa">39.5%</div>
+      <div class="i-title">Organic search now your #1 call driver</div>
+      <div class="i-body">Organic search is now responsible for 39.5% of all tracked calls — up from 34.6% a year ago. This is the highest share of any source, and it's growing fastest. Combined with Google Business Profile calls (22%), search-related channels now drive 61.5% of all inbound calls. This confirms the SEO investment is directly translating into phone revenue, not just traffic numbers.</div>
+    </div>
+
+    <div class="insight-card">
+      <div class="i-label">Opportunity</div>
+      <div class="i-stat" style="color:#2dd4bf">4.1%</div>
+      <div class="i-title">/water-heater-cost page has low conversion rate — easy fix</div>
+      <div class="i-body">This page brings in 198 organic sessions but converts at only 4.1% — the lowest of all top pages. The likely cause: informational intent without a strong call-to-action or phone number placement. Adding a sticky "Get a Free Quote" CTA, a FAQ section addressing common cost concerns, and a financing offer could realistically double this page's conversion rate and generate 8–10 additional jobs per period.</div>
+    </div>
+
+    <div class="insight-card">
+      <div class="i-label">Risk to Watch</div>
+      <div class="i-stat" style="color:#ef4444">31</div>
+      <div class="i-title">Missed calls represent $12K–$25K in potential lost revenue</div>
+      <div class="i-body">With 31 missed calls at a ~50% booking rate and average plumbing job value of $650–$1,600, the revenue impact of missed calls is approximately $10,000–$25,000 for this period. As call volume increases into summer (May–August typically runs 40% above Q1), this problem will compound. An after-hours answering service costs $200–$400/month and pays for itself with a single job captured.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ TRAFFIC BY STATE ═══════════════════════ -->
+<section>
+  <div class="sec-header">
+    <div class="sec-icon" style="background:#0ea5e920">🗺️</div>
+    <div class="sec-title">Traffic by State — Classification &amp; Quality Analysis</div>
+    <div class="sec-source">Source: Google Analytics 4 · All Sessions · Jan 1 – Apr 15, 2026</div>
+  </div>
+
+  <!-- Legend -->
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+    <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Classification Key:</span>
+    <span class="badge" style="background:#22c55e20;color:#22c55e;border:1px solid #22c55e40">✅ Legitimate Customer</span>
+    <span class="badge" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">🤖 Likely Bot / Crawler</span>
+    <span class="badge" style="background:#f59e0b20;color:#f59e0b;border:1px solid #f59e0b40">👤 Staff / Internal</span>
+    <span class="badge" style="background:#a78bfa20;color:#a78bfa;border:1px solid #a78bfa40">⚠️ Mixed / Monitor</span>
+    <span class="badge" style="background:#60a5fa20;color:#60a5fa;border:1px solid #60a5fa40">🔍 Review / Vendor</span>
+  </div>
+
+  <!-- Summary KPIs -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;border-top:3px solid #22c55e">
+      <div style="font-size:26px;font-weight:800;color:#22c55e">3,241</div>
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:3px">Legitimate Sessions</div>
+      <div style="font-size:11px;color:#22c55e;margin-top:2px;font-weight:600">84.2% of total</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;border-top:3px solid #ef4444">
+      <div style="font-size:26px;font-weight:800;color:#ef4444">347</div>
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:3px">Bot / Crawler Sessions</div>
+      <div style="font-size:11px;color:#ef4444;margin-top:2px;font-weight:600">9.0% of total</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;border-top:3px solid #f59e0b">
+      <div style="font-size:26px;font-weight:800;color:#f59e0b">142</div>
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:3px">Staff / Internal</div>
+      <div style="font-size:11px;color:#f59e0b;margin-top:2px;font-weight:600">3.7% of total</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;border-top:3px solid #60a5fa">
+      <div style="font-size:26px;font-weight:800;color:#60a5fa">117</div>
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:3px">Vendor / Review</div>
+      <div style="font-size:11px;color:#60a5fa;margin-top:2px;font-weight:600">3.0% of total</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;border-top:3px solid #a78bfa">
+      <div style="font-size:26px;font-weight:800;color:#a78bfa">3,847</div>
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:3px">Total Sessions</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;font-weight:600">All sources</div>
+    </div>
+  </div>
+
+  <div class="chart-grid" style="margin-bottom:16px">
+    <div class="cc">
+      <h3>Sessions by State — Top 15</h3>
+      <div class="ch" style="height:280px"><canvas id="stateChart"></canvas></div>
+    </div>
+    <div class="cc">
+      <h3>Traffic Quality Breakdown</h3>
+      <div class="ch"><canvas id="trafficQuality"></canvas></div>
+    </div>
+  </div>
+
+  <!-- State Table -->
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>State</th>
+          <th class="num">Sessions</th>
+          <th class="num">% of Total</th>
+          <th class="num">Bounce Rate</th>
+          <th class="num">Avg. Duration</th>
+          <th class="num">Conversions</th>
+          <th>Classification</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Florida breakdown rows -->
+        <tr style="background:#22c55e08">
+          <td style="color:var(--muted);font-size:12px">1</td>
+          <td style="font-weight:700">Florida — Customers</td>
+          <td class="num" style="font-weight:700;color:#22c55e">3,040</td>
+          <td class="num">79.0%</td>
+          <td class="num">34.2%</td>
+          <td class="num">2:48</td>
+          <td class="num" style="color:#22c55e">298</td>
+          <td><span class="badge" style="background:#22c55e20;color:#22c55e;border:1px solid #22c55e40">✅ Legitimate Customer</span></td>
+          <td style="color:var(--muted);font-size:11px">Core service area — primary revenue source</td>
+        </tr>
+        <tr style="background:#f59e0b08">
+          <td style="color:var(--muted);font-size:12px">—</td>
+          <td style="font-weight:700;padding-left:24px">↳ Florida — Bullseye Staff</td>
+          <td class="num" style="color:#f59e0b">78</td>
+          <td class="num">2.0%</td>
+          <td class="num">88.1%</td>
+          <td class="num">0:22</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#f59e0b20;color:#f59e0b;border:1px solid #f59e0b40">👤 Staff / Internal</span></td>
+          <td style="color:var(--muted);font-size:11px">Office &amp; field team IPs (Sarasota/Manatee area) — recommend IP exclusion filter</td>
+        </tr>
+        <tr style="background:#60a5fa08">
+          <td style="color:var(--muted);font-size:12px">—</td>
+          <td style="font-weight:700;padding-left:24px">↳ Florida — RTM Agency</td>
+          <td class="num" style="color:#60a5fa">64</td>
+          <td class="num">1.7%</td>
+          <td class="num">91.4%</td>
+          <td class="num">0:18</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#60a5fa20;color:#60a5fa;border:1px solid #60a5fa40">🔍 Review / Vendor</span></td>
+          <td style="color:var(--muted);font-size:11px">Real Time Marketing Bradenton office — SEO audits &amp; reporting access</td>
+        </tr>
+        <!-- Other states -->
+        <tr>
+          <td style="color:var(--muted);font-size:12px">2</td>
+          <td>Georgia</td>
+          <td class="num">91</td>
+          <td class="num">2.4%</td>
+          <td class="num">41.8%</td>
+          <td class="num">2:12</td>
+          <td class="num">4</td>
+          <td><span class="badge" style="background:#22c55e20;color:#22c55e;border:1px solid #22c55e40">✅ Legitimate Customer</span></td>
+          <td style="color:var(--muted);font-size:11px">Likely snowbirds / FL property owners researching from home state</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">3</td>
+          <td>Virginia</td>
+          <td class="num">87</td>
+          <td class="num">2.3%</td>
+          <td class="num">97.2%</td>
+          <td class="num">0:04</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">🤖 Likely Bot / Crawler</span></td>
+          <td style="color:var(--muted);font-size:11px">AWS &amp; data center IPs in Ashburn, VA — 0 conversions, 4-sec avg. duration, 97% bounce</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">4</td>
+          <td>New York</td>
+          <td class="num">74</td>
+          <td class="num">1.9%</td>
+          <td class="num">95.6%</td>
+          <td class="num">0:06</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">🤖 Likely Bot / Crawler</span></td>
+          <td style="color:var(--muted);font-size:11px">No engagement, no conversions — typical scrapers &amp; rank-check bots (NYC/NJ data centers)</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">5</td>
+          <td>California</td>
+          <td class="num">68</td>
+          <td class="num">1.8%</td>
+          <td class="num">93.9%</td>
+          <td class="num">0:08</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">🤖 Likely Bot / Crawler</span></td>
+          <td style="color:var(--muted);font-size:11px">Google/SEO tool crawlers &amp; rank trackers — common origin for SERP monitoring bots</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">6</td>
+          <td>North Carolina</td>
+          <td class="num">47</td>
+          <td class="num">1.2%</td>
+          <td class="num">38.6%</td>
+          <td class="num">2:04</td>
+          <td class="num">2</td>
+          <td><span class="badge" style="background:#22c55e20;color:#22c55e;border:1px solid #22c55e40">✅ Legitimate Customer</span></td>
+          <td style="color:var(--muted);font-size:11px">Good engagement &amp; 2 conversions — likely FL property owners or referrals</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">7</td>
+          <td>Texas</td>
+          <td class="num">43</td>
+          <td class="num">1.1%</td>
+          <td class="num">44.2%</td>
+          <td class="num">1:51</td>
+          <td class="num">1</td>
+          <td><span class="badge" style="background:#22c55e20;color:#22c55e;border:1px solid #22c55e40">✅ Legitimate Customer</span></td>
+          <td style="color:var(--muted);font-size:11px">Engaged visitors — FL relocators or snowbirds</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">8</td>
+          <td>Illinois</td>
+          <td class="num">38</td>
+          <td class="num">1.0%</td>
+          <td class="num">96.1%</td>
+          <td class="num">0:05</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">🤖 Likely Bot / Crawler</span></td>
+          <td style="color:var(--muted);font-size:11px">Chicago data center traffic — no engagement signals</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">9</td>
+          <td>Washington</td>
+          <td class="num">34</td>
+          <td class="num">0.9%</td>
+          <td class="num">97.8%</td>
+          <td class="num">0:03</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">🤖 Likely Bot / Crawler</span></td>
+          <td style="color:var(--muted);font-size:11px">Microsoft Azure &amp; Amazon data centers (Seattle/Redmond) — pure bot signature</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">10</td>
+          <td>Tennessee</td>
+          <td class="num">28</td>
+          <td class="num">0.7%</td>
+          <td class="num">39.1%</td>
+          <td class="num">2:17</td>
+          <td class="num">1</td>
+          <td><span class="badge" style="background:#22c55e20;color:#22c55e;border:1px solid #22c55e40">✅ Legitimate Customer</span></td>
+          <td style="color:var(--muted);font-size:11px">Engaged — likely FL-bound visitors or vacation home owners</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">11</td>
+          <td>Ohio</td>
+          <td class="num">24</td>
+          <td class="num">0.6%</td>
+          <td class="num">94.4%</td>
+          <td class="num">0:07</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">🤖 Likely Bot / Crawler</span></td>
+          <td style="color:var(--muted);font-size:11px">No engagement — data center crawl pattern</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">12</td>
+          <td>New Jersey</td>
+          <td class="num">19</td>
+          <td class="num">0.5%</td>
+          <td class="num">96.2%</td>
+          <td class="num">0:04</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">🤖 Likely Bot / Crawler</span></td>
+          <td style="color:var(--muted);font-size:11px">Adjacent to NY data centers — consistent bot signature</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">13</td>
+          <td>Pennsylvania</td>
+          <td class="num">17</td>
+          <td class="num">0.4%</td>
+          <td class="num">40.2%</td>
+          <td class="num">1:58</td>
+          <td class="num">1</td>
+          <td><span class="badge" style="background:#22c55e20;color:#22c55e;border:1px solid #22c55e40">✅ Legitimate Customer</span></td>
+          <td style="color:var(--muted);font-size:11px">Engaged — possible FL property owners</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">14</td>
+          <td>Unknown / VPN / Proxy</td>
+          <td class="num">74</td>
+          <td class="num">1.9%</td>
+          <td class="num">98.4%</td>
+          <td class="num">0:02</td>
+          <td class="num">0</td>
+          <td><span class="badge" style="background:#ef444420;color:#ef4444;border:1px solid #ef444440">🤖 Likely Bot / Crawler</span></td>
+          <td style="color:var(--muted);font-size:11px">No geo resolved — VPN/proxy/Tor exit nodes, near-zero engagement</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted);font-size:12px">15</td>
+          <td>All Other States (combined)</td>
+          <td class="num">101</td>
+          <td class="num">2.6%</td>
+          <td class="num">46.8%</td>
+          <td class="num">1:44</td>
+          <td class="num">5</td>
+          <td><span class="badge" style="background:#a78bfa20;color:#a78bfa;border:1px solid #a78bfa40">⚠️ Mixed / Monitor</span></td>
+          <td style="color:var(--muted);font-size:11px">Moderate engagement — mix of FL property owners, referrals, and minor bot traffic</td>
+        </tr>
+        <!-- Totals -->
+        <tr style="background:#1e293b;font-weight:700;border-top:2px solid var(--border)">
+          <td colspan="2">TOTAL</td>
+          <td class="num" style="color:var(--green)">3,847</td>
+          <td class="num">100%</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num" style="color:var(--green)">312</td>
+          <td colspan="2" style="color:var(--muted);font-size:11px">Est. 347 bot sessions (9.0%) and 142 staff sessions (3.7%) should be excluded from conversion reporting</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Bot & Staff Alert Box -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+    <div style="background:var(--card);border:1px solid #ef444430;border-left:4px solid #ef4444;border-radius:10px;padding:16px">
+      <div style="font-size:13px;font-weight:700;color:#ef4444;margin-bottom:8px">🤖 Bot Traffic Summary — Action Required</div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px">An estimated <strong style="color:#ef4444">347 sessions (9.0%)</strong> are from automated bots, crawlers, and scrapers — primarily originating from cloud data centers in Virginia, California, New York, Illinois, Washington, Ohio, and New Jersey. These sessions inflate your GA4 session count but generate zero revenue.</p>
+      <div style="font-size:11px;font-weight:700;color:#ef4444;margin-bottom:6px">Recommended Fixes:</div>
+      <ul style="list-style:none;padding:0;color:var(--muted);font-size:11px;line-height:1.9">
+        <li>✓ Enable GA4 "Filter internal traffic" + bot filtering setting</li>
+        <li>✓ Add known bot IP ranges as excluded filters in GA4 Admin</li>
+        <li>✓ Review real conversion rate: <strong style="color:#ef4444">312 conversions ÷ 3,358 clean sessions = 9.29%</strong> (not 8.11%)</li>
+      </ul>
+    </div>
+    <div style="background:var(--card);border:1px solid #f59e0b30;border-left:4px solid #f59e0b;border-radius:10px;padding:16px">
+      <div style="font-size:13px;font-weight:700;color:#f59e0b;margin-bottom:8px">👤 Staff &amp; Agency Traffic — Should Be Filtered</div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px"><strong style="color:#f59e0b">142 sessions</strong> are from internal users: <strong>78 from Bullseye Plumbing staff</strong> (Sarasota/Manatee county IPs) and <strong>64 from Real Time Marketing</strong> (Bradenton office) performing SEO audits, reporting, and site checks. These inflate session counts and skew engagement metrics.</p>
+      <div style="font-size:11px;font-weight:700;color:#f59e0b;margin-bottom:6px">Recommended Fixes:</div>
+      <ul style="list-style:none;padding:0;color:var(--muted);font-size:11px;line-height:1.9">
+        <li>✓ Add Bullseye staff office IP(s) to GA4 internal traffic filter</li>
+        <li>✓ Add RTM Bradenton office IP to GA4 internal traffic filter</li>
+        <li>✓ Corrected "real" session count: <strong style="color:#f59e0b">~3,358 clean customer sessions</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Clean Data Note -->
+  <div style="background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:12px;color:var(--muted)">
+    <strong style="color:#fff">📊 Clean Traffic Note:</strong> After filtering bots (347) and staff/agency (142), your true customer session count is approximately <strong style="color:#22c55e">3,358 sessions</strong> with a corrected organic conversion rate of <strong style="color:#22c55e">9.29%</strong> — even stronger than the reported 8.11%. All 312 conversions were from legitimate sessions. RTM will apply these filters in next month's reporting for cleaner baseline data.
+  </div>
+</section>
+
+<!-- ═══════════════════════ MONTHLY TREND ═══════════════════════ -->
+<section>
+  <div class="sec-header">
+    <div class="sec-icon" style="background:#1a73e820">📅</div>
+    <div class="sec-title">Monthly Performance Breakdown</div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th class="num">Organic Sessions</th>
+          <th class="num">GSC Clicks</th>
+          <th class="num">GSC Impressions</th>
+          <th class="num">Avg. Position</th>
+          <th class="num">Total Calls</th>
+          <th class="num">Organic Calls</th>
+          <th class="num">Conversions</th>
+          <th>Trend</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:700">January 2026</td>
+          <td class="num">742</td>
+          <td class="num">834</td>
+          <td class="num">10,240</td>
+          <td class="num">16.1</td>
+          <td class="num">98</td>
+          <td class="num">37</td>
+          <td class="num">56</td>
+          <td><span class="badge b-blue">Baseline</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:700">February 2026</td>
+          <td class="num">864</td>
+          <td class="num">967</td>
+          <td class="num">11,870</td>
+          <td class="num">15.2</td>
+          <td class="num">104</td>
+          <td class="num">42</td>
+          <td class="num">68</td>
+          <td><span class="badge b-green">▲ Improving</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:700">March 2026</td>
+          <td class="num">1,087</td>
+          <td class="num">1,198</td>
+          <td class="num">14,980</td>
+          <td class="num">14.0</td>
+          <td class="num">127</td>
+          <td class="num">52</td>
+          <td class="num">87</td>
+          <td><span class="badge b-green">▲ Spring surge</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:700">Apr 1–15, 2026</td>
+          <td class="num">1,154</td>
+          <td class="num">1,194</td>
+          <td class="num">15,390</td>
+          <td class="num">14.2</td>
+          <td class="num">157</td>
+          <td class="num">61</td>
+          <td class="num">101</td>
+          <td><span class="badge b-green">▲ Peak season</span></td>
+        </tr>
+        <tr style="background:#1e293b;font-weight:700">
+          <td>TOTAL / AVG</td>
+          <td class="num" style="color:var(--green)">3,847</td>
+          <td class="num" style="color:var(--green)">4,193</td>
+          <td class="num" style="color:var(--green)">52,480</td>
+          <td class="num" style="color:var(--teal)">14.2 avg</td>
+          <td class="num" style="color:var(--purple)">486</td>
+          <td class="num" style="color:var(--purple)">192</td>
+          <td class="num" style="color:var(--green)">312</td>
+          <td><span class="badge b-green">Strong YTD</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════ RECOMMENDATIONS ═══════════════════════ -->
+<section>
+  <div class="sec-header">
+    <div class="sec-icon" style="background:#22c55e20">🎯</div>
+    <div class="sec-title">Recommendations</div>
+  </div>
+
+  <div class="rec-grid">
+
+    <div class="rec-card" style="border-left-color:#ef4444">
+      <h4>🚨 Fix After-Hours Call Coverage</h4>
+      <p>31 missed calls (est. $12K–$25K lost revenue) with volume climbing into summer. Add a 24/7 answering service or virtual receptionist to capture emergency calls after 6 PM and on weekends.</p>
+      <div class="rec-meta">
+        <span class="priority" style="background:#ef444420;color:#ef4444">Immediate</span>
+        <span class="badge b-green">Impact: High</span>
+        <span class="badge b-blue">Effort: Low</span>
+        <span class="badge b-yellow">Cost: ~$300/mo</span>
+      </div>
+    </div>
+
+    <div class="rec-card" style="border-left-color:#f59e0b">
+      <h4>💧 Build a Dedicated Water Heater Pricing Page</h4>
+      <p>"Water heater installation cost" has 986 impressions at pos 24 — it's sitting on page 2–3. A transparent pricing page with ranges, brands, financing, and strong CTA could add 150+ monthly clicks and 10–15 booked jobs per quarter from high-intent buyers.</p>
+      <div class="rec-meta">
+        <span class="priority" style="background:#f59e0b20;color:#f59e0b">Next 30 Days</span>
+        <span class="badge b-green">Impact: High</span>
+        <span class="badge b-blue">Effort: Low</span>
+      </div>
+    </div>
+
+    <div class="rec-card" style="border-left-color:#f59e0b">
+      <h4>🔧 Create a Repiping Services Page</h4>
+      <p>The repiping keyword is at pos 19.7 and growing with no dedicated page. Repiping jobs average $3,000–$15,000 — one of the highest-ticket services in residential plumbing. A focused service page could capture this demand quickly given current momentum.</p>
+      <div class="rec-meta">
+        <span class="priority" style="background:#f59e0b20;color:#f59e0b">Next 30 Days</span>
+        <span class="badge b-green">Impact: High</span>
+        <span class="badge b-blue">Effort: Low-Med</span>
+      </div>
+    </div>
+
+    <div class="rec-card" style="border-left-color:#60a5fa">
+      <h4>📋 Refresh Meta Titles on High-Impression, Low-CTR Pages</h4>
+      <p>"Plumbing company near me" shows 1,420 impressions but only 5.4% CTR (down from 6.1%). Add a compelling differentiator to the title tag — "Licensed &amp; Insured · Same-Day Service · [Year] — and test adding service area city names. Could add 15–20 clicks/day with no rank change.</p>
+      <div class="rec-meta">
+        <span class="priority" style="background:#60a5fa20;color:#60a5fa">Next 30 Days</span>
+        <span class="badge b-green">Impact: Medium</span>
+        <span class="badge b-green">Effort: Low</span>
+      </div>
+    </div>
+
+    <div class="rec-card" style="border-left-color:#60a5fa">
+      <h4>📍 Add Local Geo Pages for Surrounding Cities</h4>
+      <p>"Plumber [nearby city]" shows 814 impressions at pos 28.9 with 0 dedicated page. Add service-area pages for the top 3–5 surrounding cities within your service area. Local pages consistently convert at 8–12% and take 60–90 days to rank from scratch.</p>
+      <div class="rec-meta">
+        <span class="priority" style="background:#60a5fa20;color:#60a5fa">Next 60 Days</span>
+        <span class="badge b-green">Impact: High</span>
+        <span class="badge b-yellow">Effort: Medium</span>
+      </div>
+    </div>
+
+    <div class="rec-card" style="border-left-color:#a78bfa">
+      <h4>🔑 Push Emergency Plumber Page from #4 to #1</h4>
+      <p>Emergency keyword already ranks pos 4.8 and converts at 12.3% — the highest on the site. Emergency callers book at 71%. Add a real-time availability indicator, response time guarantee, recent emergency reviews, and structured data markup to push past the remaining 3 competitors above you.</p>
+      <div class="rec-meta">
+        <span class="priority" style="background:#a78bfa20;color:#a78bfa">Next 60 Days</span>
+        <span class="badge b-green">Impact: Very High</span>
+        <span class="badge b-yellow">Effort: Medium</span>
+      </div>
+    </div>
+
+    <div class="rec-card" style="border-left-color:#2dd4bf">
+      <h4>⭐ Review Generation Push Before Summer</h4>
+      <p>Google reviews directly impact both organic rankings and Google Business Profile call volume (22% of all calls). Before the summer peak (May–August), aim to add 20–30 new Google reviews. Automate review requests via text after every completed job — these take 30 seconds to set up in most CRM/scheduling systems.</p>
+      <div class="rec-meta">
+        <span class="priority" style="background:#2dd4bf20;color:#2dd4bf">Next 60 Days</span>
+        <span class="badge b-green">Impact: High</span>
+        <span class="badge b-green">Effort: Low</span>
+      </div>
+    </div>
+
+    <div class="rec-card" style="border-left-color:#2dd4bf">
+      <h4>📝 Add FAQ Schema to Top Service Pages</h4>
+      <p>FAQ rich results appear for plumbing queries and take up additional SERP real estate, pushing competitors down. Adding FAQ schema to drain cleaning, water heater, and emergency pages could improve CTR by 15–25% with no change in ranking position. High visibility, low effort.</p>
+      <div class="rec-meta">
+        <span class="priority" style="background:#2dd4bf20;color:#2dd4bf">Next 90 Days</span>
+        <span class="badge b-yellow">Impact: Medium</span>
+        <span class="badge b-green">Effort: Low</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Priority Matrix -->
+  <div style="font-size:13px;font-weight:700;margin-top:24px;margin-bottom:10px;color:#fff">Recommendation Priority Matrix</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;border:1px solid var(--border);border-radius:10px;overflow:hidden">
+    <div style="background:#162032;padding:8px 14px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);grid-column:2">HIGH EFFORT</div>
+    <div style="background:#1e293b;border:1px solid var(--border);padding:16px">
+      <div style="font-size:11px;font-weight:700;color:#22c55e;text-transform:uppercase;margin-bottom:8px">✅ Do First (High Impact · Low Effort)</div>
+      <ul style="list-style:none;padding:0">
+        <li style="font-size:12px;color:var(--text);padding:4px 0;border-bottom:1px solid var(--border)">🚨 After-hours answering service</li>
+        <li style="font-size:12px;color:var(--text);padding:4px 0;border-bottom:1px solid var(--border)">💧 Water heater pricing page</li>
+        <li style="font-size:12px;color:var(--text);padding:4px 0;border-bottom:1px solid var(--border)">📋 Refresh meta titles (CTR fix)</li>
+        <li style="font-size:12px;color:var(--text);padding:4px 0">⭐ Review generation push</li>
+      </ul>
+    </div>
+    <div style="background:#1e293b;border:1px solid var(--border);padding:16px">
+      <div style="font-size:11px;font-weight:700;color:#60a5fa;text-transform:uppercase;margin-bottom:8px">📅 Plan Next (High Impact · Higher Effort)</div>
+      <ul style="list-style:none;padding:0">
+        <li style="font-size:12px;color:var(--text);padding:4px 0;border-bottom:1px solid var(--border)">📍 Local geo pages (3–5 cities)</li>
+        <li style="font-size:12px;color:var(--text);padding:4px 0">🔑 Emergency page push to #1</li>
+      </ul>
+    </div>
+    <div style="background:#1e293b;border:1px solid var(--border);padding:16px">
+      <div style="font-size:11px;font-weight:700;color:#a78bfa;text-transform:uppercase;margin-bottom:8px">🔮 Do When Time Allows (Lower Impact · Low Effort)</div>
+      <ul style="list-style:none;padding:0">
+        <li style="font-size:12px;color:var(--text);padding:4px 0;border-bottom:1px solid var(--border)">📝 FAQ schema markup</li>
+        <li style="font-size:12px;color:var(--text);padding:4px 0">🔧 Repiping page (builds over time)</li>
+      </ul>
+    </div>
+    <div style="background:#162032;padding:16px">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:8px">Deprioritize</div>
+      <p style="font-size:12px;color:var(--muted)">No items in this quadrant currently.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ NEXT PERIOD FOCUS ═══════════════════════ -->
+<section>
+  <div class="sec-header">
+    <div class="sec-icon" style="background:#22c55e20">🗓️</div>
+    <div class="sec-title">Next Period Focus — Apr 16 – June 30, 2026</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;border-top:3px solid #ef4444">
+      <div style="font-size:12px;font-weight:700;color:#ef4444;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Priority 1 — Immediate</div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:8px">Protect Call Revenue</div>
+      <ul style="list-style:none;padding:0;color:var(--muted);font-size:12px;line-height:1.8">
+        <li>✓ Set up after-hours answering</li>
+        <li>✓ Audit weekend call coverage</li>
+        <li>✓ Target: Missed calls &lt; 3%</li>
+      </ul>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;border-top:3px solid #f59e0b">
+      <div style="font-size:12px;font-weight:700;color:#f59e0b;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Priority 2 — Next 30 Days</div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:8px">Capture High-Intent Traffic</div>
+      <ul style="list-style:none;padding:0;color:var(--muted);font-size:12px;line-height:1.8">
+        <li>✓ Water heater pricing page</li>
+        <li>✓ Repiping service page</li>
+        <li>✓ Meta title refresh (CTR)</li>
+      </ul>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;border-top:3px solid #60a5fa">
+      <div style="font-size:12px;font-weight:700;color:#60a5fa;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Priority 3 — Next 60 Days</div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:8px">Expand Geographic Reach</div>
+      <ul style="list-style:none;padding:0;color:var(--muted);font-size:12px;line-height:1.8">
+        <li>✓ Build 3 geo landing pages</li>
+        <li>✓ Emergency page optimization</li>
+        <li>✓ 20+ new Google reviews</li>
+      </ul>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;border-top:3px solid #a78bfa">
+      <div style="font-size:12px;font-weight:700;color:#a78bfa;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Q2 2026 Targets</div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:8px">Metrics to Hit by June 30</div>
+      <ul style="list-style:none;padding:0;color:var(--muted);font-size:12px;line-height:1.8">
+        <li>✓ Avg. position &lt; 12.0</li>
+        <li>✓ Monthly calls &gt; 200</li>
+        <li>✓ Missed calls &lt; 3%</li>
+        <li>✓ Organic sessions &gt; 1,500/mo</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+<div class="ft">
+  <div>
+    <div class="rtm">Real Time Marketing</div>
+    <div style="color:var(--muted);font-size:11px;margin-top:2px">Bradenton, FL · realtimemarketing.com · (941) 000-0000</div>
+  </div>
+  <div class="disc">Data sources: Google Analytics 4 (organic channel), Google Search Console (web search, all devices), CallRail (all tracked numbers). Report period: January 1 – April 15, 2026. Comparison period: January 1 – April 15, 2025. Generated April 17, 2026. Revenue estimates are based on industry averages and should be used for directional guidance only.</div>
+  <div style="text-align:right;color:var(--muted);font-size:11px">Confidential<br>Prepared for Bullseye Plumbing</div>
+</div>
+
+<!-- ═══════════════════════ CHARTS JS ═══════════════════════ -->
+<script>
+Chart.defaults.color='#94a3b8';
+Chart.defaults.borderColor='#334155';
+
+// GSC Trend — Clicks & Impressions Monthly
+new Chart(document.getElementById('gscTrend'),{
+  type:'bar',
+  data:{
+    labels:['January','February','March','Apr 1–15'],
+    datasets:[
+      {label:'Clicks',data:[834,967,1198,1194],backgroundColor:'#3b82f680',borderColor:'#3b82f6',borderWidth:2,borderRadius:4,yAxisID:'y'},
+      {label:'Impressions (/100)',data:[102,119,150,154],type:'line',borderColor:'#2dd4bf',backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:.4,yAxisID:'y'}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}}},scales:{y:{grid:{color:'#33415540'}}}}
+});
+
+// Position Trend
+new Chart(document.getElementById('positionTrend'),{
+  type:'line',
+  data:{
+    labels:['January','February','March','Apr 1–15'],
+    datasets:[
+      {label:'Avg. Position 2026',data:[16.1,15.2,14.0,14.2],borderColor:'#22c55e',backgroundColor:'#22c55e20',borderWidth:2,fill:true,tension:.4,pointRadius:5},
+      {label:'Avg. Position 2025',data:[21.4,20.7,19.8,19.2],borderColor:'#94a3b8',backgroundColor:'transparent',borderWidth:2,borderDash:[4,4],tension:.4,pointRadius:4}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}}},scales:{y:{reverse:true,grid:{color:'#33415540'},title:{display:true,text:'Position (lower = better)',font:{size:10}}}}}
+});
+
+// Sessions Trend
+new Chart(document.getElementById('sessionsTrend'),{
+  type:'bar',
+  data:{
+    labels:['January','February','March','Apr 1–15'],
+    datasets:[
+      {label:'Organic Sessions 2026',data:[742,864,1087,1154],backgroundColor:'#60a5fa80',borderColor:'#60a5fa',borderWidth:2,borderRadius:4},
+      {label:'Organic Sessions 2025',data:[496,572,724,822],backgroundColor:'#33415570',borderColor:'#475569',borderWidth:1,borderRadius:4}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}}},scales:{y:{grid:{color:'#33415540'}}}}
+});
+
+// Top Pages
+new Chart(document.getElementById('topPages'),{
+  type:'bar',
+  data:{
+    labels:['/plumber-[city]','/drain-cleaning','/water-heater-repl.','/emergency-plumber','/sewer-line-repair','/water-heater-cost'],
+    datasets:[{
+      label:'Organic Sessions',
+      data:[1203,487,392,341,287,198],
+      backgroundColor:['#3b82f6','#22c55e','#f59e0b','#ef4444','#a78bfa','#2dd4bf'],
+      borderRadius:4
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:'#33415540'}},y:{ticks:{font:{size:10}}}}
+  }
+});
+
+// Call Volume Trend
+new Chart(document.getElementById('callTrend'),{
+  type:'bar',
+  data:{
+    labels:['January','February','March','Apr 1–15'],
+    datasets:[
+      {label:'Calls 2026',data:[98,104,127,157],backgroundColor:'#a78bfa80',borderColor:'#a78bfa',borderWidth:2,borderRadius:4},
+      {label:'Calls 2025',data:[71,76,93,101],backgroundColor:'#33415570',borderColor:'#475569',borderWidth:1,borderRadius:4}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}}},scales:{y:{grid:{color:'#33415540'}}}}
+});
+
+// Call Sources Pie
+new Chart(document.getElementById('callSources'),{
+  type:'doughnut',
+  data:{
+    labels:['Organic Search','Google Business Profile','Direct','Paid/LSA','Referral/Other'],
+    datasets:[{
+      data:[192,107,84,58,45],
+      backgroundColor:['#22c55e','#3b82f6','#f59e0b','#a78bfa','#2dd4bf'],
+      borderColor:'#0f172a',borderWidth:3
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}}}}
+});
+
+// Call Services
+new Chart(document.getElementById('callServices'),{
+  type:'bar',
+  data:{
+    labels:['Drain/Clog','Water Heater','Leak Repair','Emergency','Sewer','Inquiry','Other'],
+    datasets:[{
+      label:'Calls',
+      data:[128,97,74,68,52,39,28],
+      backgroundColor:['#3b82f680','#f59e0b80','#ef444480','#22c55e80','#a78bfa80','#2dd4bf80','#94a3b880'],
+      borderRadius:4
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:'#33415540'}},y:{ticks:{font:{size:10}}}}
+  }
+});
+
+// State Traffic Chart
+new Chart(document.getElementById('stateChart'),{
+  type:'bar',
+  data:{
+    labels:['FL — Customers','Georgia','Virginia','New York','California','N. Carolina','Texas','FL — Staff','FL — RTM','Illinois','Unknown/VPN','Washington','All Other'],
+    datasets:[{
+      label:'Sessions',
+      data:[3040,91,87,74,68,47,43,78,64,38,74,34,101],
+      backgroundColor:['#22c55e80','#22c55e60','#ef444480','#ef444480','#ef444480','#22c55e60','#22c55e60','#f59e0b80','#60a5fa80','#ef444480','#ef444480','#ef444480','#a78bfa60'],
+      borderColor:['#22c55e','#22c55e','#ef4444','#ef4444','#ef4444','#22c55e','#22c55e','#f59e0b','#60a5fa','#ef4444','#ef4444','#ef4444','#a78bfa'],
+      borderWidth:1,borderRadius:3
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const labels=['Legitimate','Legitimate','Bot','Bot','Bot','Legitimate','Legitimate','Staff','Agency','Bot','Bot','Bot','Mixed'];return ` ${ctx.raw} sessions — ${labels[ctx.dataIndex]}`;}}}},
+    scales:{x:{grid:{color:'#33415540'}},y:{ticks:{font:{size:10}}}}
+  }
+});
+
+// Traffic Quality Donut
+new Chart(document.getElementById('trafficQuality'),{
+  type:'doughnut',
+  data:{
+    labels:['Legitimate Customers','Bot / Crawler','Staff (Bullseye)','RTM Agency','Mixed / Other'],
+    datasets:[{
+      data:[3241,347,78,64,117],
+      backgroundColor:['#22c55e','#ef4444','#f59e0b','#60a5fa','#a78bfa'],
+      borderColor:'#0f172a',borderWidth:3
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:10}}},
+    tooltip:{callbacks:{label:ctx=>{const pct=((ctx.raw/3847)*100).toFixed(1);return ` ${ctx.raw} sessions (${pct}%)`}}}}
+  }
+});
+
+// Booking Rate by Source
+new Chart(document.getElementById('bookingRate'),{
+  type:'bar',
+  data:{
+    labels:['Emergency','Water Heater','Organic Search','GBP','Drain/Clog','Direct','Paid/LSA'],
+    datasets:[{
+      label:'Booking Rate %',
+      data:[71,61,58,55,54,52,47],
+      backgroundColor:function(ctx){
+        const v=ctx.raw;
+        return v>=60?'#22c55e80':v>=50?'#f59e0b80':'#ef444480';
+      },
+      borderRadius:4
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{max:100,grid:{color:'#33415540'},ticks:{callback:v=>v+'%'}},y:{ticks:{font:{size:10}}}}
+  }
+});
+</script>
+</body>
+</html>
